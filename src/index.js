@@ -1,8 +1,18 @@
 import dotenv from "dotenv";
 dotenv.config();
 
+import express from "express";
 import cron from "node-cron";
 import { bot } from "./bot/bot.js";
+
+// ─── Servidor Express (requerido por Render) ──────────────────────────────────
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.get("/", (req, res) => res.send("Bot de auditoría corriendo ✅"));
+
+app.listen(PORT, () => console.log(`🌐 Servidor activo en puerto ${PORT}`));
 import { handleStart, handleAuditoria, handleMensaje, handleHistorial } from "./bot/handlers.js";
 
 // ─── Comandos ─────────────────────────────────────────────────────────────────
