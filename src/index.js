@@ -3,13 +3,14 @@ dotenv.config();
 
 import cron from "node-cron";
 import { bot } from "./bot/bot.js";
-import { handleStart, handleAuditoria, handleMensaje } from "./bot/handlers.js";
+import { handleStart, handleAuditoria, handleMensaje, handleHistorial } from "./bot/handlers.js";
 
 // ─── Comandos ─────────────────────────────────────────────────────────────────
 
 bot.command("start", handleStart);
 bot.command("auditoria", handleAuditoria);
 bot.command("chatid", (ctx) => ctx.reply(`Chat ID: ${ctx.chat.id}`));
+bot.command("historial", handleHistorial);
 
 // ─── Mensajes de texto ────────────────────────────────────────────────────────
 

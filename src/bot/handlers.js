@@ -52,6 +52,54 @@ async function guardarAuditoria(empleadoId, sesion) {
 
 // ─── Handlers ─────────────────────────────────────────────────────────────────
 
+export async function handleHistorial(ctx) {
+  try {
+    const auditorias = await prisma.auditoria.findMany({
+      where: { fecha: { gte: obtenerInicioDia() } },
+      include: { empleado: true },
+      orderBy: { fecha: "asc" },
+    });
+
+    if (auditorias.length === 0) {
+      await ctx.reply("📋 No hay auditorías registradas hoy todavía.");
+      return;
+    }
+
+    const fecha = new Date().toLocaleDateString("es-MX", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+
+    let mensaje = `📋 *AUDITORÍAS DEL DÍA — ${fecha}*\n`;
+    mensaje += `👥 Total: ${auditorias.length} registro(s)\n`;
+    mensaje += `════════════════════\n\n`;
+
+    for (const a of auditorias) {
+      mensaje +=
+        `👤 *${a.empleado.nombre}*` +
+        (a.empleado.username ? ` (@${a.empleado.username})` : "") +
+        `\n\n` +
+        `✅ *Bien:* ${a.hicisteBien}\n\n` +
+        `❌ *Mal:* ${a.hicisteMal}\n\n` +
+        `📈 *Mejorar:* ${a.puedesMejorar}\n\n` +
+        `────────────────────\n\n`;
+    }
+
+    // Telegram tiene limite de 4096 caracteres por mensaje
+    if (mensaje.length > 4000) {
+      for (let i = 0; i < mensaje.length; i += 4000) {
+        await ctx.reply(mensaje.slice(i, i + 4000), { parse_mode: "Markdown" });
+      }
+    } else {
+      await ctx.reply(mensaje, { parse_mode: "Markdown" });
+    }
+  } catch (error) {
+    console.error("Error al obtener historial:", error);
+    await ctx.reply("❌ Error al obtener el historial.");
+  }
+}
+
 export async function handleStart(ctx) {
   const telegramId = String(ctx.from.id);
   const nombre = ctx.from.first_name || "amigo";
