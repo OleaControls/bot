@@ -9,6 +9,7 @@ import { handleStart, handleAuditoria, handleMensaje } from "./bot/handlers.js";
 
 bot.command("start", handleStart);
 bot.command("auditoria", handleAuditoria);
+bot.command("chatid", (ctx) => ctx.reply(`Chat ID: ${ctx.chat.id}`));
 
 // ─── Mensajes de texto ────────────────────────────────────────────────────────
 
