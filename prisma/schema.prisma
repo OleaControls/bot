@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Empleado {
+  id         Int         @id @default(autoincrement())
+  telegramId String      @unique
+  nombre     String
+  username   String?
+  auditorias Auditoria[]
+}
+
+model Auditoria {
+  id             Int      @id @default(autoincrement())
+  fecha          DateTime @default(now())
+  hicisteBien    String
+  hicisteMal     String
+  puedesMejorar  String
+  empleadoId     Int
+  empleado       Empleado @relation(fields: [empleadoId], references: [id])
+}
